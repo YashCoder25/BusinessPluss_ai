@@ -4,9 +4,19 @@
 export const COMPANY = 'NovaCore Technologies Pvt. Ltd.'
 
 export const KPIS = [
-  { id: 'revenue', label: 'Total Revenue', value: '₹4.82 Cr', note: 'FY 2024 – FY 2026', trend: '+28.9% YoY' },
-  { id: 'margin', label: 'Net Profit Margin', value: '24.6%', note: 'Revenue less total expenses', trend: '+0.5 pts YoY' },
-  { id: 'customers', label: 'Active Customers', value: '1,240', note: 'Billed in the last 90 days', trend: '+9.7% YoY' },
+  { id: 'revenue', label: 'Total Revenue', value: '₹4.82 Cr', trend: '+28.9% vs FY 2025', tone: 'good' },
+  { id: 'margin', label: 'Net Profit Margin', value: '24.6%', trend: '+0.5 pts vs FY 2025', tone: 'good' },
+  { id: 'customers', label: 'Active Customers', value: '1,240', trend: '+9.7% vs last year', tone: 'good' },
+  { id: 'outstanding', label: 'Outstanding Payments', value: '₹15.0 L', trend: '2 orders · 1 overdue', tone: 'bad' },
+]
+
+export const PRODUCTS = [
+  { name: 'PulseERP Suite', share: 27, revenue: '₹1.30 Cr' },
+  { name: 'NovaCloud Hosting', share: 19, revenue: '₹0.92 Cr' },
+  { name: 'InsightBI Analytics', share: 15, revenue: '₹0.72 Cr' },
+  { name: 'NovaPay Gateway', share: 14, revenue: '₹0.67 Cr' },
+  { name: 'AutoFlow RPA', share: 12, revenue: '₹0.58 Cr' },
+  { name: 'Other', share: 13, revenue: '₹0.63 Cr' },
 ]
 
 export const QUARTERS = [
@@ -45,11 +55,11 @@ export const SUGGESTIONS = [
   'Which product earns the most?',
 ]
 
-const lakh = (v) => (v >= 100 ? `₹${(v / 100).toFixed(2)} Cr` : `₹${Number.isInteger(v) ? v : v.toFixed(1)} L`)
+export const lakh = (v) => (v >= 100 ? `₹${(v / 100).toFixed(2)} Cr` : `₹${Number.isInteger(v) ? v : v.toFixed(1)} L`)
 const pct = (v) => `${v.toFixed(1)}%`
 const sum = (arr, k) => arr.reduce((a, q) => a + q[k], 0)
 
-const YEARS = ['24', '25', '26'].map((yy) => {
+export const YEARS = ['24', '25', '26'].map((yy) => {
   const qs = QUARTERS.filter((q) => q.label.endsWith(`'${yy}`))
   const revenue = sum(qs, 'revenue')
   const expenses = sum(qs, 'expenses')

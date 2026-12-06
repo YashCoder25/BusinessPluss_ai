@@ -5,14 +5,11 @@ import { X, AlertCircle } from 'lucide-react'
 const DEMO_USER = 'admin'
 const DEMO_PASS = 'admin123'
 
-const inputCls =
-  'w-full rounded-lg border border-white/10 bg-zinc-900/80 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-crimson-400/70 focus:ring-2 focus:ring-crimson-500/20'
-
 function Field({ label, ...props }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-zinc-400">{label}</span>
-      <input className={inputCls} {...props} />
+      <span className="mono-label mb-1.5 block text-ink3">{label}</span>
+      <input className="field" {...props} />
     </label>
   )
 }
@@ -55,48 +52,42 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/55 p-4 backdrop-blur-sm"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={isLogin ? 'Login' : 'Sign up'}
-        className="relative w-full max-w-md animate-fade-up rounded-2xl border border-white/10 bg-zinc-900/90 p-6 shadow-2xl shadow-black/60 backdrop-blur-xl sm:p-8"
+        className="card relative w-full max-w-md animate-fade-up p-6 sm:p-8"
+        style={{ boxShadow: 'var(--shadow)' }}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="absolute right-4 top-4 rounded-md p-1 text-zinc-500 transition hover:bg-white/10 hover:text-zinc-200"
-        >
+        <span className="grad-x absolute inset-x-0 top-0 h-0.5 rounded-t-[8px]" />
+        <button type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 rounded-md p-1 text-ink3 transition hover:bg-hover hover:text-ink">
           <X className="h-5 w-5" />
         </button>
 
-        <div className="mb-6 grid grid-cols-2 rounded-lg bg-zinc-950/80 p-1 text-sm font-medium">
+        <div className="mb-6 flex gap-5 border-b border-line">
           {['login', 'signup'].map((m) => (
             <button
               key={m}
               type="button"
               onClick={() => switchMode(m)}
-              className={`rounded-md py-1.5 transition ${
-                mode === m ? 'bg-white/10 text-white' : 'text-zinc-500 hover:text-zinc-300'
-              }`}
+              className={`mono-label relative pb-2.5 transition ${mode === m ? 'text-ink' : 'text-ink3 hover:text-ink2'}`}
             >
               {m === 'login' ? 'Login' : 'Sign Up'}
+              {mode === m && <span className="grad-x absolute inset-x-0 -bottom-px h-0.5" />}
             </button>
           ))}
         </div>
 
-        <h2 className="text-xl font-semibold tracking-tight text-zinc-50">
-          {isLogin ? 'Welcome back' : 'Create your account'}
-        </h2>
-        <p className="mb-5 mt-1 text-sm text-zinc-400">
-          {isLogin ? 'Log in to upload and analyze your data.' : 'Start turning raw data into insights.'}
+        <h2 className="text-2xl font-semibold tracking-tight text-ink">{isLogin ? 'Welcome back' : 'Create your account'}</h2>
+        <p className="mb-5 mt-1 text-sm text-ink2">
+          {isLogin ? 'Log in to upload and analyze your data.' : 'Start turning raw data into structured insights.'}
         </p>
 
         {error && (
-          <div role="alert" className="mb-4 flex items-center gap-2 rounded-lg border border-crimson-500/30 bg-crimson-500/10 px-3 py-2 text-sm text-crimson-400">
+          <div role="alert" className="mb-4 flex items-center gap-2 rounded-md border border-bad/30 bg-bad-bg px-3 py-2 text-sm text-bad">
             <AlertCircle className="h-4 w-4 shrink-0" /> {error}
           </div>
         )}
@@ -105,10 +96,8 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess }) {
           <form onSubmit={handleLogin} className="space-y-4">
             <Field ref={firstRef} label="Username" name="username" autoComplete="username" required />
             <Field label="Password" name="password" type="password" autoComplete="current-password" required />
-            <button type="submit" className="w-full rounded-lg bg-crimson-500 py-2.5 text-sm font-semibold text-white shadow-lg shadow-crimson-500/25 transition hover:bg-crimson-400">
-              Login
-            </button>
-            <p className="text-center text-xs text-zinc-500">Demo credentials: admin / admin123</p>
+            <button type="submit" className="btn btn-primary w-full">Login</button>
+            <p className="mono-label text-center text-ink3">Demo credentials: admin / admin123</p>
           </form>
         ) : (
           <form onSubmit={handleSignup} className="space-y-4">
@@ -116,9 +105,7 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess }) {
             <Field label="Email" name="email" type="email" autoComplete="email" required />
             <Field label="Company Name" name="company" autoComplete="organization" required />
             <Field label="Password" name="password" type="password" autoComplete="new-password" minLength={6} required />
-            <button type="submit" className="w-full rounded-lg bg-crimson-500 py-2.5 text-sm font-semibold text-white shadow-lg shadow-crimson-500/25 transition hover:bg-crimson-400">
-              Create account
-            </button>
+            <button type="submit" className="btn btn-primary w-full">Create account</button>
           </form>
         )}
       </div>

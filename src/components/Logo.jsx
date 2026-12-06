@@ -1,14 +1,21 @@
-import { BarChart3 } from 'lucide-react'
+// Original BusinessPulse mark: gradient rounded square with three rising bars.
+export function Mark({ size = 28 }) {
+  return (
+    <span className="grid shrink-0 place-items-center rounded-[9px] grad-x" style={{ width: size, height: size }} aria-hidden>
+      <svg viewBox="0 0 24 24" width={size * 0.62} height={size * 0.62} fill="#141414">
+        <rect x="3" y="12" width="4.5" height="9" rx="1.2" />
+        <rect x="9.75" y="7" width="4.5" height="14" rx="1.2" />
+        <rect x="16.5" y="3" width="4.5" height="18" rx="1.2" />
+      </svg>
+    </span>
+  )
+}
 
 export default function Logo({ onClick }) {
   return (
-    <button type="button" onClick={onClick} className="flex items-center gap-2.5 rounded-lg" aria-label="BusinessPulse AI home">
-      <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-crimson-400 to-crimson-600 shadow-lg shadow-crimson-500/30">
-        <BarChart3 className="h-4.5 w-4.5 text-white" strokeWidth={2.5} />
-      </span>
-      <span className="hidden text-[15px] font-semibold sm:inline tracking-tight text-zinc-50">
-        BusinessPulse <span className="text-crimson-400">AI</span>
-      </span>
+    <button type="button" onClick={onClick} className="flex items-center gap-2.5 rounded-md" aria-label="BusinessPulse AI home">
+      <Mark />
+      <span className="hidden text-[17px] font-semibold leading-none tracking-tight text-ink sm:inline">BusinessPulse AI</span>
     </button>
   )
 }
