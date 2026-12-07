@@ -11,7 +11,7 @@ const TITLES = { demo: 'Dashboard', ask: 'Ask BusinessPulse', upload: 'Upload Da
 
 const initials = (name = '') => name.slice(0, 2).toUpperCase() || 'U'
 
-function SidebarContent({ page, user, onNavigate, onOpenAuth, onClose }) {
+function SidebarContent({ ds, page, user, onNavigate, onOpenAuth, onClose }) {
   const go = (id) => { onNavigate(id); onClose?.() }
   return (
     <div className="flex h-full flex-col bg-[#161619] text-[#b9b6b0]">
@@ -24,9 +24,9 @@ function SidebarContent({ page, user, onNavigate, onOpenAuth, onClose }) {
       </div>
 
       <div className="mx-3 mb-3 flex items-center gap-2.5 rounded-lg border border-[#2c2c32] px-2.5 py-2">
-        <span className="grad-x grid h-7 w-7 place-items-center rounded-md text-xs font-bold text-[#141414]">N</span>
+        <span className="grad-x grid h-7 w-7 place-items-center rounded-md text-xs font-bold text-[#141414]">{ds.company[0]}</span>
         <div className="min-w-0 leading-tight">
-          <p className="truncate text-sm font-medium text-white">NovaCore Technologies</p>
+          <p className="truncate text-sm font-medium text-white">{ds.company}</p>
           <p className="mono-label text-[#8d8a85]">Demo workspace</p>
         </div>
       </div>
@@ -85,7 +85,7 @@ function SidebarContent({ page, user, onNavigate, onOpenAuth, onClose }) {
   )
 }
 
-export default function AppShell({ page, user, theme, onToggleTheme, onNavigate, onOpenAuth, onLogout, onAsk, children }) {
+export default function AppShell({ ds, page, user, theme, onToggleTheme, onNavigate, onOpenAuth, onLogout, onAsk, children }) {
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const searchRef = useRef(null)
@@ -108,12 +108,12 @@ export default function AppShell({ page, user, theme, onToggleTheme, onNavigate,
 
   return (
     <div className="min-h-screen bg-bg">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 lg:block"><SidebarContent page={page} user={user} onNavigate={onNavigate} onOpenAuth={onOpenAuth} /></aside>
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 lg:block"><SidebarContent ds={ds} page={page} user={user} onNavigate={onNavigate} onOpenAuth={onOpenAuth} /></aside>
 
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/55" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw]"><SidebarContent page={page} user={user} onNavigate={onNavigate} onOpenAuth={onOpenAuth} onClose={() => setOpen(false)} /></div>
+          <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw]"><SidebarContent ds={ds} page={page} user={user} onNavigate={onNavigate} onOpenAuth={onOpenAuth} onClose={() => setOpen(false)} /></div>
         </div>
       )}
 

@@ -7,11 +7,14 @@ import Home from './pages/Home'
 import Demo from './pages/Demo'
 import Ask from './pages/Ask'
 import Upload from './pages/Upload'
+import { DEFAULT_DATASET, getDataset } from './data/demo'
 
 export default function App() {
   const [page, setPage] = useState('home') // 'home' | 'demo' | 'ask' | 'upload'
   const [user, setUser] = useState(null)
   const [authMode, setAuthMode] = useState(null) // null | 'login' | 'signup'
+  const [datasetId, setDatasetId] = useState(DEFAULT_DATASET)
+  const ds = getDataset(datasetId)
   const [question, setQuestion] = useState(null) // { q, n } handed to the Ask page
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem('bp-theme') === 'dark' ? 'dark' : 'light' } catch { return 'light' }
@@ -68,9 +71,9 @@ export default function App() {
           <Footer />
         </div>
       ) : (
-        <AppShell page={view} user={user} theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} onOpenAuth={setAuthMode} onLogout={handleLogout} onAsk={ask}>
-          {view === 'demo' && <Demo user={user} onAsk={ask} onNavigate={navigate} onOpenAuth={setAuthMode} />}
-          {view === 'ask' && <Ask question={question} />}
+        <AppShell ds={ds} page={view} user={user} theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} onOpenAuth={setAuthMode} onLogout={handleLogout} onAsk={ask}>
+          {view === 'demo' && <Demo ds={ds} onDatasetChange={setDatasetId} user={user} onAsk={ask} onNavigate={navigate} onOpenAuth={setAuthMode} />}
+          {view === 'ask' && <Ask ds={ds} onDatasetChange={setDatasetId} question={question} />}
           {view === 'upload' && <Upload />}
         </AppShell>
       )}

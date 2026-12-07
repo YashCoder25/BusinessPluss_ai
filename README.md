@@ -12,7 +12,7 @@ Warm paper / ink look with orange-to-pink gradient accents, mono uppercase label
 ## Current state
 - Home: hero, 3 tool cards, "Ask, don't query" section, how it works, footer
 - App shell (Demo, Ask, Upload): dark sidebar, top bar with breadcrumb + question search, demo-mode badge, theme toggle, auth controls
-- Dashboard (public demo): KPI cards, ask strip, revenue vs expenses line chart with FY tabs, business brief, P&L tiles, tabbed orders table, revenue by product
+- Dashboard (public demo, Analytics layout): date-range tabs, sample-company selector (software, restaurant, retail, textile manufacturer, clinic), 6 KPI cards, ask strip, revenue line chart, distribution bars, invoice grouped bars, donut mix, tabbed orders table, business brief
 - Ask BusinessPulse: chat assistant on NovaCore sample data
 - Auth (temporary): admin / admin123, or Sign Up (simulated). State is not persisted.
 - Upload Data (protected): .csv / .sql drop zone, 3.5 s analysis animation, toast, reset
@@ -22,7 +22,7 @@ Warm paper / ink look with orange-to-pink gradient accents, mono uppercase label
     src/App.jsx              page state + auth state
     src/pages/               Home, Demo (dashboard), Ask, Upload
     src/components/          Navbar (landing), AppShell (sidebar + top bar), AuthModal, DemoChat, Logo, Footer
-    src/data/demo.js         NovaCore data + chat answer engine
+    src/data/demo.js         Sample companies (DEFS) + derived metrics + chat answer engine. Add a company by adding one entry to DEFS.
 
 ## Known limits / next steps
 - Chat answers are keyword-matched from static demo data (no real query engine)

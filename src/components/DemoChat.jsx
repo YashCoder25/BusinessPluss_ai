@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bot, Send } from 'lucide-react'
-import { SUGGESTIONS, GREETING, answerQuestion } from '../data/demo'
+import { greeting, answerQuestion } from '../data/demo'
 
 const REPLY_DELAY_MS = 700
 
@@ -63,8 +63,8 @@ function TypingDots() {
   )
 }
 
-export default function DemoChat({ initialQuestion, bodyClass = 'h-[22rem]' }) {
-  const [messages, setMessages] = useState([{ role: 'bot', text: GREETING }])
+export default function DemoChat({ ds, initialQuestion, bodyClass = 'h-[22rem]' }) {
+  const [messages, setMessages] = useState([{ role: 'bot', text: greeting(ds) }])
   const [typing, setTyping] = useState(false)
   const [input, setInput] = useState('')
   const scrollRef = useRef(null)
@@ -87,7 +87,7 @@ export default function DemoChat({ initialQuestion, bodyClass = 'h-[22rem]' }) {
     setInput('')
     setTyping(true)
     timer.current = setTimeout(() => {
-      setMessages((m) => [...m, { role: 'bot', ...answerQuestion(q) }])
+      setMessages((m) => [...m, { role: 'bot', ...answerQuestion(ds, q) }])
       setTyping(false)
     }, REPLY_DELAY_MS)
   }
@@ -110,7 +110,7 @@ export default function DemoChat({ initialQuestion, bodyClass = 'h-[22rem]' }) {
         <div>
           <p className="mono-label text-ink3">Assistant · Sample data</p>
           <h2 className="text-base font-semibold text-ink">Ask BusinessPulse</h2>
-          <p className="text-xs text-ink2">Ask in plain English. No SQL needed. Answers come from the NovaCore sample data.</p>
+          <p className="text-xs text-ink2">Ask in plain English. No SQL needed. Answers come from the {ds.company} sample data.</p>
         </div>
       </div>
 
@@ -121,7 +121,7 @@ export default function DemoChat({ initialQuestion, bodyClass = 'h-[22rem]' }) {
 
       <div className="border-t border-line bg-surface2 px-5 py-4 sm:px-6">
         <div className="mb-3 flex flex-wrap gap-2">
-          {SUGGESTIONS.map((s) => (
+          {ds.suggestions.map((s) => (
             <button
               key={s}
               type="button"
