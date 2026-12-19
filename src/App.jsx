@@ -7,11 +7,14 @@ import Home from './pages/Home'
 import Demo from './pages/Demo'
 import Ask from './pages/Ask'
 import Upload from './pages/Upload'
+import Company from './pages/Company'
+import { fetchMe, getToken, setToken, toUser } from './api'
 import { DEFAULT_DATASET, getDataset } from './data/demo'
 
 export default function App() {
   const [page, setPage] = useState('home') // 'home' | 'demo' | 'ask' | 'upload'
   const [user, setUser] = useState(null)
+  const [token, setTokenState] = useState(getToken)
   const [authMode, setAuthMode] = useState(null) // null | 'login' | 'signup'
   const [datasetId, setDatasetId] = useState(DEFAULT_DATASET)
   const ds = getDataset(datasetId)
@@ -25,10 +28,17 @@ export default function App() {
     try { localStorage.setItem('bp-theme', theme) } catch { /* storage unavailable */ }
   }, [theme])
 
+  // Restore the session after a page refresh by asking the backend who we are.
+  useEffect(() => {
+    const t = getToken()
+    if (!t) return
+    fetchMe(t).then((c) => setUser(toUser(c))).catch(() => { setToken(null); setTokenState(null) })
+  }, [])
+
   const navigate = useCallback(
     (target) => {
       // Upload is protected: logged-out users get the login modal instead.
-      if (target === 'upload' && !user) {
+      if ((target === 'upload' || target === 'company') && !user) {
         setAuthMode('login')
         return
       }
@@ -44,7 +54,9 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }, [])
 
-  const handleAuthSuccess = (u) => {
+  const handleAuthSuccess = (u, t) => {
+    setToken(t)
+    setTokenState(t)
     setUser(u)
     setAuthMode(null)
     setPage('upload')
@@ -52,6 +64,8 @@ export default function App() {
   }
 
   const handleLogout = () => {
+    setToken(null)
+    setTokenState(null)
     setUser(null)
     setPage('home')
   }
@@ -60,7 +74,7 @@ export default function App() {
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
 
   // Guard in case state ever lands on upload while logged out.
-  const view = page === 'upload' && !user ? 'home' : page
+  const view = (page === 'upload' || page === 'company') && !user ? 'home' : page
 
   return (
     <>
@@ -74,7 +88,8 @@ export default function App() {
         <AppShell ds={ds} page={view} user={user} theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} onOpenAuth={setAuthMode} onLogout={handleLogout} onAsk={ask}>
           {view === 'demo' && <Demo ds={ds} onDatasetChange={setDatasetId} user={user} onAsk={ask} onNavigate={navigate} onOpenAuth={setAuthMode} />}
           {view === 'ask' && <Ask ds={ds} onDatasetChange={setDatasetId} question={question} />}
-          {view === 'upload' && <Upload />}
+          {view === 'upload' && <Upload token={token} />}
+          {view === 'company' && <Company token={token} />}
         </AppShell>
       )}
       {authMode && <AuthModal mode={authMode} onModeChange={setAuthMode} onClose={closeAuth} onSuccess={handleAuthSuccess} />}

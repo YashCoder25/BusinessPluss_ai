@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { X, AlertCircle } from 'lucide-react'
+import { X, AlertCircle, Loader2 } from 'lucide-react'
+import { login, register, toUser } from '../api'
 
-// Temporary hardcoded credentials (frontend-only demo).
-const DEMO_USER = 'admin'
-const DEMO_PASS = 'admin123'
 
 function Field({ label, ...props }) {
   return (
@@ -16,6 +14,7 @@ function Field({ label, ...props }) {
 
 export default function AuthModal({ mode, onModeChange, onClose, onSuccess }) {
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   const firstRef = useRef(null)
 
   useEffect(() => {
@@ -30,23 +29,25 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess }) {
     onModeChange(m)
   }
 
-  const handleLogin = (e) => {
+  const submit = (call) => async (e) => {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    if (f.get('username').trim() === DEMO_USER && f.get('password') === DEMO_PASS) {
-      onSuccess({ name: 'Admin', username: DEMO_USER })
-    } else {
-      setError('Invalid username or password.')
+    const f = Object.fromEntries(new FormData(e.currentTarget))
+    setError('')
+    setBusy(true)
+    try {
+      const { token, company } = await call(f)
+      onSuccess(toUser(company), token)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
     }
   }
 
-  const handleSignup = (e) => {
-    e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    const name = f.get('name').trim()
-    // Simulated account creation: no backend, user is logged in immediately.
-    onSuccess({ name: name.split(' ')[0] || 'User', fullName: name, email: f.get('email'), company: f.get('company') })
-  }
+  const handleLogin = submit((f) => login({ username: f.username.trim(), password: f.password }))
+  const handleSignup = submit((f) =>
+    register({ company_name: f.company.trim(), username: f.username.trim(), email: f.email.trim(), password: f.password }),
+  )
 
   const isLogin = mode === 'login'
 
@@ -96,16 +97,15 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess }) {
           <form onSubmit={handleLogin} className="space-y-4">
             <Field ref={firstRef} label="Username" name="username" autoComplete="username" required />
             <Field label="Password" name="password" type="password" autoComplete="current-password" required />
-            <button type="submit" className="btn btn-primary w-full">Login</button>
-            <p className="mono-label text-center text-ink3">Demo credentials: admin / admin123</p>
+            <button type="submit" disabled={busy} className="btn btn-primary w-full">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Login'}</button>
           </form>
         ) : (
           <form onSubmit={handleSignup} className="space-y-4">
-            <Field label="Name" name="name" autoComplete="name" required />
+            <Field label="Company Name" name="company" autoComplete="organization" minLength={2} required />
+            <Field label="Username" name="username" autoComplete="username" minLength={3} maxLength={30} pattern="[A-Za-z0-9_.\-]+" title="Letters, numbers, . _ - only" required />
             <Field label="Email" name="email" type="email" autoComplete="email" required />
-            <Field label="Company Name" name="company" autoComplete="organization" required />
             <Field label="Password" name="password" type="password" autoComplete="new-password" minLength={6} required />
-            <button type="submit" className="btn btn-primary w-full">Create account</button>
+            <button type="submit" disabled={busy} className="btn btn-primary w-full">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Create account'}</button>
           </form>
         )}
       </div>

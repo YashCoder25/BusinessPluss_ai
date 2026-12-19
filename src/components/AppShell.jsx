@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, LayoutDashboard, LogOut, Menu, MessageSquareText, Moon, Search, Sun, Upload, X } from 'lucide-react'
+import { ArrowLeft, Building2, LayoutDashboard, LogOut, Menu, MessageSquareText, Moon, Search, Sun, Upload, X } from 'lucide-react'
 import { Mark } from './Logo'
 
 const NAV = [
   { section: 'Overview', items: [{ id: 'demo', label: 'Dashboard', icon: LayoutDashboard }] },
   { section: 'Assistant', items: [{ id: 'ask', label: 'Ask BusinessPulse', icon: MessageSquareText }] },
   { section: 'Data', items: [{ id: 'upload', label: 'Upload Data', icon: Upload, auth: true }] },
+  { section: 'Account', items: [{ id: 'company', label: 'Company Profile', icon: Building2, auth: true }] },
 ]
-const TITLES = { demo: 'Dashboard', ask: 'Ask BusinessPulse', upload: 'Upload Data' }
+const TITLES = { demo: 'Dashboard', ask: 'Ask BusinessPulse', upload: 'Upload Data', company: 'Company Profile' }
 
 const initials = (name = '') => name.slice(0, 2).toUpperCase() || 'U'
 
@@ -70,7 +71,7 @@ function SidebarContent({ ds, page, user, onNavigate, onOpenAuth, onClose }) {
             <span className="grid h-9 w-9 place-items-center rounded-full bg-[#c9582a] text-xs font-semibold text-white">{initials(user.name)}</span>
             <div className="min-w-0 leading-tight">
               <p className="truncate text-sm font-medium text-white">{user.fullName || user.name}</p>
-              <p className="truncate text-xs text-[#8d8a85]">{user.email || 'admin@businesspulse.demo'}</p>
+              <p className="truncate text-xs text-[#8d8a85]">{user.email}</p>
             </div>
           </div>
         ) : (
