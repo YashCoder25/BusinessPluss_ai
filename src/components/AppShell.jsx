@@ -8,7 +8,7 @@ const NAV = [
   { section: 'Data', items: [{ id: 'upload', label: 'Upload Data', icon: Upload, auth: true }] },
   { section: 'Account', items: [{ id: 'company', label: 'Company Profile', icon: Building2, auth: true }] },
 ]
-const TITLES = { demo: 'Dashboard', ask: 'Ask BusinessPulse', upload: 'Upload Data', company: 'Company Profile' }
+const TITLES = { demo: 'Dashboard', ask: 'Ask BusinessPulse', upload: 'Upload Data', company: 'Company Profile', dashboard: 'Dashboard' }
 
 const initials = (name = '') => name.slice(0, 2).toUpperCase() || 'U'
 
@@ -25,10 +25,10 @@ function SidebarContent({ ds, page, user, onNavigate, onOpenAuth, onClose }) {
       </div>
 
       <div className="mx-3 mb-3 flex items-center gap-2.5 rounded-lg border border-[#2c2c32] px-2.5 py-2">
-        <span className="grad-x grid h-7 w-7 place-items-center rounded-md text-xs font-bold text-[#141414]">{ds.company[0]}</span>
+        <span className="grad-x grid h-7 w-7 place-items-center rounded-md text-xs font-bold text-[#141414]">{(user && page !== 'demo' ? user.company : ds.company)[0]}</span>
         <div className="min-w-0 leading-tight">
-          <p className="truncate text-sm font-medium text-white">{ds.company}</p>
-          <p className="mono-label text-[#8d8a85]">Demo workspace</p>
+          <p className="truncate text-sm font-medium text-white">{user && page !== 'demo' ? user.company : ds.company}</p>
+          <p className="mono-label text-[#8d8a85]">{user && page !== 'demo' ? 'Your workspace' : 'Demo workspace'}</p>
         </div>
       </div>
 
@@ -41,12 +41,13 @@ function SidebarContent({ ds, page, user, onNavigate, onOpenAuth, onClose }) {
               <p className="mono-label mb-1.5 px-2 text-[#77746f]">{g.section}</p>
               {items.map(({ id, label, icon }) => {
                 const Icon = icon
-                const active = page === id
+                const target = id === 'demo' && user ? 'dashboard' : id
+                const active = page === target
                 return (
                   <button
                     key={id}
                     type="button"
-                    onClick={() => go(id)}
+                    onClick={() => go(target)}
                     aria-current={active ? 'page' : undefined}
                     className={`flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-[14px] font-medium transition ${active ? 'bg-[#28282e] text-white' : 'hover:bg-[#202025] hover:text-white'}`}
                   >
@@ -59,6 +60,7 @@ function SidebarContent({ ds, page, user, onNavigate, onOpenAuth, onClose }) {
         })}
         <div className="mt-4">
           <p className="mono-label mb-1.5 px-2 text-[#77746f]">Website</p>
+          {user && <button type="button" onClick={() => go('demo')} className="flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-[14px] font-medium hover:text-white"><LayoutDashboard className="h-[18px] w-[18px]" /> Demo dashboard</button>}
           <button type="button" onClick={() => go('home')} className="flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-[14px] font-medium transition hover:bg-[#202025] hover:text-white">
             <ArrowLeft className="h-[18px] w-[18px]" /> Back to Home
           </button>
@@ -129,7 +131,7 @@ export default function AppShell({ ds, page, user, theme, onToggleTheme, onNavig
             <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-line2 px-1.5 font-mono text-[11px] text-ink3 sm:block">/</kbd>
           </form>
 
-          <span className="mono-label hidden items-center gap-1.5 rounded border border-dashed border-line2 px-2 py-1 text-ink2 xl:inline-flex"><i className="h-1.5 w-1.5 rounded-full bg-primary" /> Demo mode</span>
+          {(!user || page === 'demo') && <span className="mono-label hidden items-center gap-1.5 rounded border border-dashed border-line2 px-2 py-1 text-ink2 xl:inline-flex"><i className="h-1.5 w-1.5 rounded-full bg-primary" /> Demo mode</span>}
           <button type="button" onClick={onToggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} className="btn btn-ghost !px-2 !py-2">{theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
           {user ? (
             <>

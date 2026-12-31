@@ -1,0 +1,252 @@
+{
+  "id": "restaurant",
+  "label": "Restaurant / Cafe",
+  "required_columns": [
+    "order_date",
+    "revenue",
+    "cost"
+  ],
+  "optional_columns": [
+    "dish_name",
+    "waiter",
+    "customer_rating",
+    "feedback",
+    "table_no",
+    "cost_category",
+    "order_type",
+    "payment_mode",
+    "category",
+    "quantity"
+  ],
+  "kpis": [
+    "total_revenue",
+    "total_profit",
+    "profit_margin",
+    "top_dishes",
+    "avg_order_value",
+    "customer_satisfaction",
+    "top_waiter",
+    "peak_hours",
+    "items_sold",
+    "menu_items"
+  ],
+  "kpi_defs": {
+    "total_revenue": {
+      "key": "total_revenue",
+      "label": "Total Revenue",
+      "unit": "currency",
+      "op": "sum",
+      "cols": [
+        "revenue"
+      ]
+    },
+    "total_profit": {
+      "key": "total_profit",
+      "label": "Total Profit",
+      "unit": "currency",
+      "op": "diff",
+      "cols": [
+        "revenue",
+        "cost"
+      ]
+    },
+    "profit_margin": {
+      "key": "profit_margin",
+      "label": "Profit Margin",
+      "unit": "percent",
+      "op": "margin",
+      "cols": [
+        "revenue",
+        "cost"
+      ]
+    },
+    "top_dishes": {
+      "key": "top_dishes",
+      "label": "Top Dishes",
+      "unit": "text",
+      "op": "top",
+      "cols": [
+        "dish_name",
+        "revenue"
+      ],
+      "n": 3
+    },
+    "avg_order_value": {
+      "key": "avg_order_value",
+      "label": "Avg Order Value",
+      "unit": "currency",
+      "op": "mean",
+      "cols": [
+        "revenue"
+      ]
+    },
+    "customer_satisfaction": {
+      "key": "customer_satisfaction",
+      "label": "Customer Satisfaction",
+      "unit": "number",
+      "op": "mean",
+      "cols": [
+        "customer_rating"
+      ]
+    },
+    "top_waiter": {
+      "key": "top_waiter",
+      "label": "Top Waiter",
+      "unit": "text",
+      "op": "top",
+      "cols": [
+        "waiter",
+        "revenue"
+      ]
+    },
+    "peak_hours": {
+      "key": "peak_hours",
+      "label": "Peak Hours",
+      "unit": "text",
+      "op": "peak_hour",
+      "cols": [
+        "order_date"
+      ]
+    },
+    "items_sold": {
+      "key": "items_sold",
+      "label": "Items Sold",
+      "unit": "number",
+      "op": "sum",
+      "cols": [
+        "quantity"
+      ]
+    },
+    "menu_items": {
+      "key": "menu_items",
+      "label": "Menu Items",
+      "unit": "number",
+      "op": "nunique",
+      "cols": [
+        "dish_name"
+      ]
+    }
+  },
+  "charts": [
+    {
+      "type": "line",
+      "title": "Daily Revenue",
+      "x": "order_date",
+      "y": "revenue",
+      "x_label": "Order Date",
+      "y_label": "Revenue"
+    },
+    {
+      "type": "bar",
+      "title": "Top Dishes",
+      "x": "dish_name",
+      "y": "revenue",
+      "x_label": "Dish Name",
+      "y_label": "Revenue"
+    },
+    {
+      "type": "pie",
+      "title": "Cost Breakdown",
+      "x": "cost_category",
+      "y": "cost",
+      "x_label": "Cost Category",
+      "y_label": "Cost"
+    },
+    {
+      "type": "hist",
+      "title": "Customer Feedback",
+      "x": "customer_rating",
+      "x_label": "Customer Rating",
+      "y_label": "Count"
+    },
+    {
+      "type": "line",
+      "title": "Monthly Revenue",
+      "x": "order_date",
+      "y": "revenue",
+      "agg": "sum",
+      "period": "month",
+      "x_label": "Month",
+      "y_label": "Revenue"
+    },
+    {
+      "type": "line",
+      "title": "Monthly Cost",
+      "x": "order_date",
+      "y": "cost",
+      "agg": "sum",
+      "period": "month",
+      "x_label": "Month",
+      "y_label": "Cost"
+    },
+    {
+      "type": "bar",
+      "title": "Revenue by Weekday",
+      "x": "order_date",
+      "y": "revenue",
+      "agg": "sum",
+      "period": "weekday",
+      "x_label": "Weekday",
+      "y_label": "Revenue"
+    },
+    {
+      "type": "bar",
+      "title": "Orders by Hour",
+      "x": "order_date",
+      "agg": "count",
+      "period": "hour",
+      "x_label": "Hour",
+      "y_label": "Count"
+    },
+    {
+      "type": "bar",
+      "title": "Revenue by Waiter",
+      "x": "waiter",
+      "y": "revenue",
+      "x_label": "Waiter",
+      "y_label": "Revenue"
+    },
+    {
+      "type": "bar",
+      "title": "Average Rating by Dish",
+      "x": "dish_name",
+      "y": "customer_rating",
+      "agg": "mean",
+      "x_label": "Dish Name",
+      "y_label": "Average Customer Rating"
+    },
+    {
+      "type": "pie",
+      "title": "Revenue by Menu Category",
+      "x": "category",
+      "y": "revenue",
+      "x_label": "Category",
+      "y_label": "Revenue"
+    },
+    {
+      "type": "pie",
+      "title": "Order Type Share",
+      "x": "order_type",
+      "agg": "count",
+      "x_label": "Order Type",
+      "y_label": "Count"
+    },
+    {
+      "type": "pie",
+      "title": "Payment Mode Share",
+      "x": "payment_mode",
+      "y": "revenue",
+      "x_label": "Payment Mode",
+      "y_label": "Revenue"
+    },
+    {
+      "type": "bar",
+      "title": "Customer Feedback Comments",
+      "x": "feedback",
+      "agg": "count",
+      "x_label": "Feedback",
+      "y_label": "Count"
+    }
+  ],
+  "ai_prompt": "You are a restaurant business advisor. Focus on food cost, menu margin, staff efficiency, customer satisfaction."
+}

@@ -1,0 +1,185 @@
+{
+  "id": "hr",
+  "label": "HR / People",
+  "required_columns": [
+    "emp_id",
+    "name",
+    "department",
+    "salary"
+  ],
+  "optional_columns": [
+    "join_date",
+    "status",
+    "gender",
+    "city",
+    "experience_years",
+    "performance_rating"
+  ],
+  "kpis": [
+    "headcount",
+    "active_employees",
+    "total_salary",
+    "avg_salary",
+    "departments",
+    "average_experience",
+    "average_rating"
+  ],
+  "kpi_defs": {
+    "headcount": {
+      "key": "headcount",
+      "label": "Headcount",
+      "unit": "number",
+      "op": "nunique",
+      "cols": [
+        "emp_id"
+      ]
+    },
+    "active_employees": {
+      "key": "active_employees",
+      "label": "Active Employees",
+      "unit": "number",
+      "op": "count",
+      "cols": [
+        "status"
+      ],
+      "where": {
+        "status": [
+          "active"
+        ]
+      }
+    },
+    "total_salary": {
+      "key": "total_salary",
+      "label": "Total Salary",
+      "unit": "currency",
+      "op": "sum",
+      "cols": [
+        "salary"
+      ]
+    },
+    "avg_salary": {
+      "key": "avg_salary",
+      "label": "Avg Salary",
+      "unit": "currency",
+      "op": "mean",
+      "cols": [
+        "salary"
+      ]
+    },
+    "departments": {
+      "key": "departments",
+      "label": "Departments",
+      "unit": "number",
+      "op": "nunique",
+      "cols": [
+        "department"
+      ]
+    },
+    "average_experience": {
+      "key": "average_experience",
+      "label": "Average Experience",
+      "unit": "number",
+      "op": "mean",
+      "cols": [
+        "experience_years"
+      ]
+    },
+    "average_rating": {
+      "key": "average_rating",
+      "label": "Average Rating",
+      "unit": "number",
+      "op": "mean",
+      "cols": [
+        "performance_rating"
+      ]
+    }
+  },
+  "charts": [
+    {
+      "type": "bar",
+      "title": "Salary by Department",
+      "x": "department",
+      "y": "salary",
+      "x_label": "Department",
+      "y_label": "Salary"
+    },
+    {
+      "type": "pie",
+      "title": "Employee Status",
+      "x": "status",
+      "x_label": "Status",
+      "y_label": "Count"
+    },
+    {
+      "type": "line",
+      "title": "Joiners Over Time",
+      "x": "join_date",
+      "x_label": "Join Date",
+      "y_label": "Count"
+    },
+    {
+      "type": "hist",
+      "title": "Salary Distribution",
+      "x": "salary",
+      "x_label": "Salary",
+      "y_label": "Count"
+    },
+    {
+      "type": "bar",
+      "title": "Employees by Department",
+      "x": "department",
+      "agg": "count",
+      "x_label": "Department",
+      "y_label": "Count"
+    },
+    {
+      "type": "bar",
+      "title": "Average Salary by Department",
+      "x": "department",
+      "y": "salary",
+      "agg": "mean",
+      "x_label": "Department",
+      "y_label": "Average Salary"
+    },
+    {
+      "type": "bar",
+      "title": "Employees by City",
+      "x": "city",
+      "agg": "count",
+      "x_label": "City",
+      "y_label": "Count"
+    },
+    {
+      "type": "bar",
+      "title": "Average Rating by Department",
+      "x": "department",
+      "y": "performance_rating",
+      "agg": "mean",
+      "x_label": "Department",
+      "y_label": "Average Performance Rating"
+    },
+    {
+      "type": "pie",
+      "title": "Gender Split",
+      "x": "gender",
+      "agg": "count",
+      "x_label": "Gender",
+      "y_label": "Count"
+    },
+    {
+      "type": "hist",
+      "title": "Experience in Years",
+      "x": "experience_years",
+      "x_label": "Experience Years",
+      "y_label": "Count"
+    },
+    {
+      "type": "hist",
+      "title": "Performance Ratings",
+      "x": "performance_rating",
+      "x_label": "Performance Rating",
+      "y_label": "Count"
+    }
+  ],
+  "ai_prompt": "You are a hr business advisor. Focus on workforce cost, team balance, hiring trend and retention."
+}

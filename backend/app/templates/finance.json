@@ -1,0 +1,248 @@
+{
+  "id": "finance",
+  "label": "Finance",
+  "required_columns": [
+    "date",
+    "amount",
+    "category",
+    "type"
+  ],
+  "optional_columns": [
+    "description",
+    "payment_mode",
+    "department"
+  ],
+  "kpis": [
+    "total_revenue",
+    "total_expense",
+    "net_profit",
+    "profit_margin",
+    "top_expense_category",
+    "transactions",
+    "average_transaction"
+  ],
+  "kpi_defs": {
+    "total_revenue": {
+      "key": "total_revenue",
+      "label": "Total Revenue",
+      "unit": "currency",
+      "op": "sum",
+      "cols": [
+        "amount"
+      ],
+      "where": {
+        "type": [
+          "revenue",
+          "income"
+        ]
+      }
+    },
+    "total_expense": {
+      "key": "total_expense",
+      "label": "Total Expense",
+      "unit": "currency",
+      "op": "sum",
+      "cols": [
+        "amount"
+      ],
+      "where": {
+        "type": [
+          "expense"
+        ]
+      }
+    },
+    "net_profit": {
+      "key": "net_profit",
+      "label": "Net Profit",
+      "unit": "currency",
+      "op": "net",
+      "cols": [
+        "amount",
+        "type"
+      ]
+    },
+    "profit_margin": {
+      "key": "profit_margin",
+      "label": "Profit Margin",
+      "unit": "percent",
+      "op": "net_margin",
+      "cols": [
+        "amount",
+        "type"
+      ]
+    },
+    "top_expense_category": {
+      "key": "top_expense_category",
+      "label": "Top Expense Category",
+      "unit": "text",
+      "op": "top",
+      "cols": [
+        "category",
+        "amount"
+      ],
+      "where": {
+        "type": [
+          "expense"
+        ]
+      }
+    },
+    "transactions": {
+      "key": "transactions",
+      "label": "Transactions",
+      "unit": "number",
+      "op": "count",
+      "cols": [
+        "amount"
+      ]
+    },
+    "average_transaction": {
+      "key": "average_transaction",
+      "label": "Average Transaction",
+      "unit": "currency",
+      "op": "mean",
+      "cols": [
+        "amount"
+      ]
+    }
+  },
+  "charts": [
+    {
+      "type": "line",
+      "title": "Daily Revenue",
+      "x": "date",
+      "y": "amount",
+      "where": {
+        "type": [
+          "revenue",
+          "income"
+        ]
+      },
+      "x_label": "Date",
+      "y_label": "Amount"
+    },
+    {
+      "type": "line",
+      "title": "Daily Expenses",
+      "x": "date",
+      "y": "amount",
+      "where": {
+        "type": [
+          "expense"
+        ]
+      },
+      "x_label": "Date",
+      "y_label": "Amount"
+    },
+    {
+      "type": "pie",
+      "title": "Expense Breakdown",
+      "x": "category",
+      "y": "amount",
+      "where": {
+        "type": [
+          "expense"
+        ]
+      },
+      "x_label": "Category",
+      "y_label": "Amount"
+    },
+    {
+      "type": "bar",
+      "title": "Revenue by Category",
+      "x": "category",
+      "y": "amount",
+      "where": {
+        "type": [
+          "revenue",
+          "income"
+        ]
+      },
+      "x_label": "Category",
+      "y_label": "Amount"
+    },
+    {
+      "type": "line",
+      "title": "Monthly Revenue",
+      "x": "date",
+      "y": "amount",
+      "agg": "sum",
+      "period": "month",
+      "where": {
+        "type": [
+          "revenue",
+          "income"
+        ]
+      },
+      "x_label": "Month",
+      "y_label": "Amount"
+    },
+    {
+      "type": "line",
+      "title": "Monthly Expenses",
+      "x": "date",
+      "y": "amount",
+      "agg": "sum",
+      "period": "month",
+      "where": {
+        "type": [
+          "expense"
+        ]
+      },
+      "x_label": "Month",
+      "y_label": "Amount"
+    },
+    {
+      "type": "bar",
+      "title": "Expense by Department",
+      "x": "department",
+      "y": "amount",
+      "agg": "sum",
+      "where": {
+        "type": [
+          "expense"
+        ]
+      },
+      "x_label": "Department",
+      "y_label": "Amount"
+    },
+    {
+      "type": "bar",
+      "title": "Revenue by Department",
+      "x": "department",
+      "y": "amount",
+      "agg": "sum",
+      "where": {
+        "type": [
+          "revenue",
+          "income"
+        ]
+      },
+      "x_label": "Department",
+      "y_label": "Amount"
+    },
+    {
+      "type": "pie",
+      "title": "Revenue vs Expense",
+      "x": "type",
+      "y": "amount",
+      "x_label": "Type",
+      "y_label": "Amount"
+    },
+    {
+      "type": "pie",
+      "title": "Payment Mode Share",
+      "x": "payment_mode",
+      "y": "amount",
+      "x_label": "Payment Mode",
+      "y_label": "Amount"
+    },
+    {
+      "type": "hist",
+      "title": "Transaction Size",
+      "x": "amount",
+      "x_label": "Amount",
+      "y_label": "Count"
+    }
+  ],
+  "ai_prompt": "You are a finance business advisor. Focus on cash flow, expense control and profitability."
+}

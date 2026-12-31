@@ -6,13 +6,15 @@ import AuthModal from './components/AuthModal'
 import Home from './pages/Home'
 import Demo from './pages/Demo'
 import Ask from './pages/Ask'
+import Dashboard from './pages/Dashboard'
 import Upload from './pages/Upload'
 import Company from './pages/Company'
 import { fetchMe, getToken, setToken, toUser } from './api'
 import { DEFAULT_DATASET, getDataset } from './data/demo'
 
 export default function App() {
-  const [page, setPage] = useState('home') // 'home' | 'demo' | 'ask' | 'upload'
+  const [page, setPage] = useState(() => (new URLSearchParams(window.location.search).has('dataset') && getToken() ? 'dashboard' : 'home'))
+  const [uploaded, setUploaded] = useState(() => ({ id: new URLSearchParams(window.location.search).get('dataset'), warnings: [] }))
   const [user, setUser] = useState(null)
   const [token, setTokenState] = useState(getToken)
   const [authMode, setAuthMode] = useState(null) // null | 'login' | 'signup'
@@ -38,7 +40,7 @@ export default function App() {
   const navigate = useCallback(
     (target) => {
       // Upload is protected: logged-out users get the login modal instead.
-      if ((target === 'upload' || target === 'company') && !user) {
+      if (['upload', 'company', 'dashboard'].includes(target) && !user) {
         setAuthMode('login')
         return
       }
@@ -68,13 +70,15 @@ export default function App() {
     setTokenState(null)
     setUser(null)
     setPage('home')
+    setUploaded({ id: null, warnings: [] })
+    window.history.replaceState(null, '', window.location.pathname)
   }
 
   const closeAuth = useCallback(() => setAuthMode(null), [])
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
 
   // Guard in case state ever lands on upload while logged out.
-  const view = (page === 'upload' || page === 'company') && !user ? 'home' : page
+  const view = ['upload', 'company', 'dashboard'].includes(page) && !user ? 'home' : page
 
   return (
     <>
@@ -88,7 +92,12 @@ export default function App() {
         <AppShell ds={ds} page={view} user={user} theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} onOpenAuth={setAuthMode} onLogout={handleLogout} onAsk={ask}>
           {view === 'demo' && <Demo ds={ds} onDatasetChange={setDatasetId} user={user} onAsk={ask} onNavigate={navigate} onOpenAuth={setAuthMode} />}
           {view === 'ask' && <Ask ds={ds} onDatasetChange={setDatasetId} question={question} />}
-          {view === 'upload' && <Upload token={token} />}
+          {view === 'upload' && <Upload token={token} onUploaded={(id, warnings) => {
+            setUploaded({ id, warnings })
+            window.history.replaceState(null, '', `?dataset=${id}`)
+            navigate('dashboard')
+          }} />}
+          {view === 'dashboard' && <Dashboard token={token} initialId={uploaded.id} notice={uploaded.warnings} onDismiss={() => setUploaded((u) => ({ ...u, warnings: [] }))} onUpload={() => navigate('upload')} />}
           {view === 'company' && <Company token={token} />}
         </AppShell>
       )}

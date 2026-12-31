@@ -31,11 +31,16 @@ async function request(path, { method = 'GET', body, auth } = {}) {
 export const register = (payload) => request('/api/register', { method: 'POST', body: payload })
 export const login = (payload) => request('/api/login', { method: 'POST', body: payload })
 export const fetchMe = (token) => request('/api/me', { auth: token })
-export const uploadFile = (file, token) => {
+export const uploadFile = (file, token, businessFunction) => {
   const body = new FormData()
   body.append('file', file)
+  body.append('business_function', businessFunction)
   return request('/api/uploads', { method: 'POST', body, auth: token })
 }
 
 // Shape used by the UI (Navbar / AppShell read name, email).
 export const toUser = (c) => ({ name: c.username, username: c.username, email: c.email, company: c.company_name })
+
+export const getTemplates = () => request('/api/templates')
+export const listDatasets = (token) => request('/api/datasets', { auth: token })
+export const getDatasetAnalytics = (id, token) => request(`/api/datasets/${id}/analytics`, { auth: token })

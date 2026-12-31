@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { UploadCloud, FileText, X, CheckCircle2, Loader2 } from 'lucide-react'
-import { uploadFile } from '../api'
+import { getTemplates, uploadFile } from '../api'
 
 const ALLOWED = ['.csv', '.sql']
 const MAX_FILE_SIZE = 50 * 1024 * 1024
@@ -26,13 +26,19 @@ function UploadingOverlay({ fileName }) {
   )
 }
 
-export default function Upload({ token }) {
+export default function Upload({ token, onUploaded }) {
+  const [templates, setTemplates] = useState([])
+  const [type, setType] = useState('')
   const [file, setFile] = useState(null)
   const [error, setError] = useState('')
   const [dragging, setDragging] = useState(false)
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState('')
   const inputRef = useRef(null)
+
+  useEffect(() => {
+    getTemplates().then(setTemplates).catch((e) => setError(e.message))
+  }, [])
 
   const pick = (f) => {
     if (!f) return
@@ -70,9 +76,10 @@ export default function Upload({ token }) {
     setToast('')
     setSaving(true)
     try {
-      const saved = await uploadFile(file, token)
+      const saved = await uploadFile(file, token, type)
       clear()
-      setToast(`Saved as ${saved.stored_filename} (${saved.file_path}).`)
+      if (saved.dataset_id) return onUploaded(saved.dataset_id, saved.template_warnings)
+      setToast(`${saved.template_warnings.join(' ')} Saved as ${saved.stored_filename} (${saved.file_path}).`)
     } catch (e) {
       setError(e.message)
     } finally {
@@ -98,6 +105,15 @@ export default function Upload({ token }) {
 
       <div className="card relative p-5 sm:p-6"><span className="grad-x absolute inset-x-0 top-0 h-0.5 rounded-t-[8px]" />
         {saving && <UploadingOverlay fileName={file?.name} />}
+
+        <label className="mb-4 block text-sm font-medium text-ink">
+          What is this data about?
+          <select value={type} onChange={(e) => setType(e.target.value)} disabled={saving} className="field mt-1.5 w-full">
+            <option value="" disabled>Choose one...</option>
+            {templates.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+            <option value="other">Other</option>
+          </select>
+        </label>
 
         <div
           onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
@@ -136,7 +152,7 @@ export default function Upload({ token }) {
         <button
           type="button"
           onClick={saveFile}
-          disabled={!file || saving}
+          disabled={!file || !type || saving}
           className="btn btn-primary mt-5 w-full !py-3"
         >
           {saving ? 'Saving file...' : 'Upload file'}

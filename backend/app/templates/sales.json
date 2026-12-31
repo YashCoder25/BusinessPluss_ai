@@ -1,0 +1,206 @@
+{
+  "id": "sales",
+  "label": "Sales",
+  "required_columns": [
+    "order_date",
+    "amount"
+  ],
+  "optional_columns": [
+    "customer",
+    "product",
+    "region",
+    "quantity",
+    "category",
+    "salesperson",
+    "payment_mode"
+  ],
+  "kpis": [
+    "total_sales",
+    "order_count",
+    "avg_order_value",
+    "units_sold",
+    "top_customer",
+    "top_product",
+    "customers",
+    "top_salesperson"
+  ],
+  "kpi_defs": {
+    "total_sales": {
+      "key": "total_sales",
+      "label": "Total Sales",
+      "unit": "currency",
+      "op": "sum",
+      "cols": [
+        "amount"
+      ]
+    },
+    "order_count": {
+      "key": "order_count",
+      "label": "Order Count",
+      "unit": "number",
+      "op": "count",
+      "cols": [
+        "amount"
+      ]
+    },
+    "avg_order_value": {
+      "key": "avg_order_value",
+      "label": "Avg Order Value",
+      "unit": "currency",
+      "op": "mean",
+      "cols": [
+        "amount"
+      ]
+    },
+    "units_sold": {
+      "key": "units_sold",
+      "label": "Units Sold",
+      "unit": "number",
+      "op": "sum",
+      "cols": [
+        "quantity"
+      ]
+    },
+    "top_customer": {
+      "key": "top_customer",
+      "label": "Top Customer",
+      "unit": "text",
+      "op": "top",
+      "cols": [
+        "customer",
+        "amount"
+      ]
+    },
+    "top_product": {
+      "key": "top_product",
+      "label": "Top Product",
+      "unit": "text",
+      "op": "top",
+      "cols": [
+        "product",
+        "amount"
+      ]
+    },
+    "customers": {
+      "key": "customers",
+      "label": "Customers",
+      "unit": "number",
+      "op": "nunique",
+      "cols": [
+        "customer"
+      ]
+    },
+    "top_salesperson": {
+      "key": "top_salesperson",
+      "label": "Top Salesperson",
+      "unit": "text",
+      "op": "top",
+      "cols": [
+        "salesperson",
+        "amount"
+      ]
+    }
+  },
+  "charts": [
+    {
+      "type": "line",
+      "title": "Daily Sales",
+      "x": "order_date",
+      "y": "amount",
+      "x_label": "Order Date",
+      "y_label": "Amount"
+    },
+    {
+      "type": "bar",
+      "title": "Top Products",
+      "x": "product",
+      "y": "amount",
+      "x_label": "Product",
+      "y_label": "Amount"
+    },
+    {
+      "type": "pie",
+      "title": "Sales by Region",
+      "x": "region",
+      "y": "amount",
+      "x_label": "Region",
+      "y_label": "Amount"
+    },
+    {
+      "type": "hist",
+      "title": "Order Size",
+      "x": "amount",
+      "x_label": "Amount",
+      "y_label": "Count"
+    },
+    {
+      "type": "line",
+      "title": "Monthly Sales",
+      "x": "order_date",
+      "y": "amount",
+      "agg": "sum",
+      "period": "month",
+      "x_label": "Month",
+      "y_label": "Amount"
+    },
+    {
+      "type": "bar",
+      "title": "Sales by Weekday",
+      "x": "order_date",
+      "y": "amount",
+      "agg": "sum",
+      "period": "weekday",
+      "x_label": "Weekday",
+      "y_label": "Amount"
+    },
+    {
+      "type": "bar",
+      "title": "Top Customers",
+      "x": "customer",
+      "y": "amount",
+      "x_label": "Customer",
+      "y_label": "Amount"
+    },
+    {
+      "type": "bar",
+      "title": "Sales by Salesperson",
+      "x": "salesperson",
+      "y": "amount",
+      "x_label": "Salesperson",
+      "y_label": "Amount"
+    },
+    {
+      "type": "bar",
+      "title": "Units Sold by Product",
+      "x": "product",
+      "y": "quantity",
+      "x_label": "Product",
+      "y_label": "Quantity"
+    },
+    {
+      "type": "pie",
+      "title": "Sales by Category",
+      "x": "category",
+      "y": "amount",
+      "x_label": "Category",
+      "y_label": "Amount"
+    },
+    {
+      "type": "pie",
+      "title": "Payment Mode Share",
+      "x": "payment_mode",
+      "y": "amount",
+      "x_label": "Payment Mode",
+      "y_label": "Amount"
+    },
+    {
+      "type": "bar",
+      "title": "Orders by Region",
+      "x": "region",
+      "agg": "count",
+      "x_label": "Region",
+      "y_label": "Count"
+    }
+  ],
+  "ai_prompt": "You are a sales business advisor. Focus on revenue growth, key customers, product mix and regional performance."
+}

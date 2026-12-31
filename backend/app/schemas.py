@@ -47,6 +47,9 @@ class AuthOut(BaseModel):
 
 
 class UploadOut(BaseModel):
+    dataset_id: str | None = None
+    template_id: str | None = None
+    template_warnings: list[str] = []
     id: int
     original_filename: str
     stored_filename: str

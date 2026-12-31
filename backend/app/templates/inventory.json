@@ -1,0 +1,185 @@
+{
+  "id": "inventory",
+  "label": "Inventory / Warehouse",
+  "required_columns": [
+    "product",
+    "qty_in",
+    "qty_out",
+    "unit_cost"
+  ],
+  "optional_columns": [
+    "warehouse",
+    "expiry_date",
+    "reorder_level",
+    "category",
+    "supplier",
+    "movement_date"
+  ],
+  "kpis": [
+    "units_in_stock",
+    "stock_value",
+    "total_products",
+    "low_stock_products",
+    "expiring_in_30_days",
+    "suppliers",
+    "total_units_out"
+  ],
+  "kpi_defs": {
+    "units_in_stock": {
+      "key": "units_in_stock",
+      "label": "Units In Stock",
+      "unit": "number",
+      "op": "diff",
+      "cols": [
+        "qty_in",
+        "qty_out"
+      ]
+    },
+    "stock_value": {
+      "key": "stock_value",
+      "label": "Stock Value",
+      "unit": "currency",
+      "op": "stock_value",
+      "cols": [
+        "qty_in",
+        "qty_out",
+        "unit_cost"
+      ]
+    },
+    "total_products": {
+      "key": "total_products",
+      "label": "Total Products",
+      "unit": "number",
+      "op": "nunique",
+      "cols": [
+        "product"
+      ]
+    },
+    "low_stock_products": {
+      "key": "low_stock_products",
+      "label": "Low Stock Products",
+      "unit": "number",
+      "op": "low_stock",
+      "cols": [
+        "product",
+        "qty_in",
+        "qty_out",
+        "reorder_level"
+      ]
+    },
+    "expiring_in_30_days": {
+      "key": "expiring_in_30_days",
+      "label": "Expiring In 30 Days",
+      "unit": "number",
+      "op": "expiring",
+      "cols": [
+        "expiry_date"
+      ]
+    },
+    "suppliers": {
+      "key": "suppliers",
+      "label": "Suppliers",
+      "unit": "number",
+      "op": "nunique",
+      "cols": [
+        "supplier"
+      ]
+    },
+    "total_units_out": {
+      "key": "total_units_out",
+      "label": "Total Units Out",
+      "unit": "number",
+      "op": "sum",
+      "cols": [
+        "qty_out"
+      ]
+    }
+  },
+  "charts": [
+    {
+      "type": "bar",
+      "title": "Units Out by Product",
+      "x": "product",
+      "y": "qty_out",
+      "x_label": "Product",
+      "y_label": "Qty Out"
+    },
+    {
+      "type": "pie",
+      "title": "Units Received by Warehouse",
+      "x": "warehouse",
+      "y": "qty_in",
+      "x_label": "Warehouse",
+      "y_label": "Qty In"
+    },
+    {
+      "type": "hist",
+      "title": "Unit Cost Spread",
+      "x": "unit_cost",
+      "x_label": "Unit Cost",
+      "y_label": "Count"
+    },
+    {
+      "type": "line",
+      "title": "Monthly Units Out",
+      "x": "movement_date",
+      "y": "qty_out",
+      "agg": "sum",
+      "period": "month",
+      "x_label": "Month",
+      "y_label": "Qty Out"
+    },
+    {
+      "type": "line",
+      "title": "Monthly Units In",
+      "x": "movement_date",
+      "y": "qty_in",
+      "agg": "sum",
+      "period": "month",
+      "x_label": "Month",
+      "y_label": "Qty In"
+    },
+    {
+      "type": "bar",
+      "title": "Units Received by Product",
+      "x": "product",
+      "y": "qty_in",
+      "x_label": "Product",
+      "y_label": "Qty In"
+    },
+    {
+      "type": "bar",
+      "title": "Units Out by Supplier",
+      "x": "supplier",
+      "y": "qty_out",
+      "x_label": "Supplier",
+      "y_label": "Qty Out"
+    },
+    {
+      "type": "bar",
+      "title": "Average Unit Cost by Product",
+      "x": "product",
+      "y": "unit_cost",
+      "agg": "mean",
+      "x_label": "Product",
+      "y_label": "Average Unit Cost"
+    },
+    {
+      "type": "pie",
+      "title": "Units Out by Category",
+      "x": "category",
+      "y": "qty_out",
+      "x_label": "Category",
+      "y_label": "Qty Out"
+    },
+    {
+      "type": "pie",
+      "title": "Units Out by Warehouse",
+      "x": "warehouse",
+      "y": "qty_out",
+      "x_label": "Warehouse",
+      "y_label": "Qty Out"
+    }
+  ],
+  "ai_prompt": "You are a inventory business advisor. Focus on stock turnover, reorder timing, dead stock and expiry risk."
+}

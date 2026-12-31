@@ -270,3 +270,15 @@ def get_user(conn, table: str, username: str) -> dict | None:
     return conn.execute(
         sql.SQL("SELECT * FROM {} WHERE username = %s").format(sql.Identifier(table)), (username,)
     ).fetchone()
+
+
+def ensure_dataset_tables() -> None:
+    with connect() as conn:
+        conn.execute("""CREATE TABLE IF NOT EXISTS datasets (
+            id UUID PRIMARY KEY, company_slug TEXT NOT NULL, source_file TEXT NOT NULL,
+            row_count BIGINT NOT NULL, columns JSONB, created_at TIMESTAMPTZ NOT NULL DEFAULT now())""")
+        conn.execute("ALTER TABLE datasets ADD COLUMN IF NOT EXISTS business_function TEXT DEFAULT 'other'")
+        conn.execute("ALTER TABLE datasets ADD COLUMN IF NOT EXISTS template_id TEXT")
+        conn.execute("""CREATE TABLE IF NOT EXISTS company_business_type (
+            company_slug TEXT PRIMARY KEY, business_function TEXT NOT NULL,
+            updated_at TIMESTAMPTZ DEFAULT now())""")

@@ -2,14 +2,20 @@ from contextlib import asynccontextmanager
 import logging
 from pathlib import Path
 import re
+from uuid import UUID
 
 import jwt
+import pandas as pd
 import psycopg
-from fastapi import Depends, FastAPI, File, HTTPException, UploadFile, status
+import psycopg.sql
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from . import db
+from .analytics import analyze
+from .ingest import ingest_csv, read_csv
+from .template_loader import get_template, load_templates, match_columns
 from .config import get_settings
 from .schemas import AuthOut, CompanyOut, LoginIn, RegisterIn, UploadOut
 from .security import create_token, decode_token, hash_password, verify_password
@@ -24,6 +30,8 @@ UPLOAD_CHUNK_BYTES = 1024 * 1024
 async def lifespan(_: FastAPI):
     db.ensure_database()
     db.ensure_existing_company_file_columns()
+    db.ensure_dataset_tables()
+    load_templates()
     yield
 
 
@@ -131,7 +139,10 @@ def me(company: CompanyOut = Depends(current_company)):
 
 
 @app.post("/api/uploads", response_model=UploadOut, status_code=201)
-def upload_file(file: UploadFile = File(...), company: CompanyOut = Depends(current_company)):
+def upload_file(file: UploadFile = File(...), business_function: str = Form("other"), company: CompanyOut = Depends(current_company)):
+    template = get_template(business_function)
+    if business_function != "other" and not template:
+        raise HTTPException(400, "Unknown business type.")
     original_filename = (file.filename or "").replace("\\", "/").rsplit("/", 1)[-1]
     if not original_filename:
         raise HTTPException(400, "The uploaded file must have a filename.")
@@ -146,68 +157,104 @@ def upload_file(file: UploadFile = File(...), company: CompanyOut = Depends(curr
         destination = UPLOAD_DIR / stored_filename
         try:
             output = destination.open("xb")
-            break
         except FileExistsError:
             continue
         except OSError as error:
             logger.exception("Could not store uploaded file %s", stored_filename)
             raise HTTPException(500, "Could not store the uploaded file.") from error
+
+        size_bytes = 0
+        try:
+            file.file.seek(0)
+            with output:
+                while True:
+                    chunk = file.file.read(UPLOAD_CHUNK_BYTES)
+                    if not chunk:
+                        break
+                    size_bytes += len(chunk)
+                    if size_bytes > MAX_UPLOAD_BYTES:
+                        raise HTTPException(413, "File size must not exceed 50 MB.")
+                    output.write(chunk)
+        except HTTPException:
+            remove_upload(destination)
+            raise
+        except OSError as error:
+            remove_upload(destination)
+            logger.exception("Could not store uploaded file %s", stored_filename)
+            raise HTTPException(500, "Could not store the uploaded file.") from error
+
+        file_path = f"file_sql_csv/{stored_filename}"
+        upload_table = db.upload_table_for(company.table_name)
+        try:
+            with db.connect() as conn:
+                upload_table = db.ensure_company_upload_table(conn, company.table_name)
+                row = db.create_file_upload(
+                    conn,
+                    upload_table=upload_table,
+                    company_table=company.table_name,
+                    company_name=company.company_name,
+                    username=company.username,
+                    original_filename=original_filename,
+                    stored_filename=stored_filename,
+                    file_path=file_path,
+                    content_type=file.content_type,
+                    size_bytes=size_bytes,
+                )
+                updated = db.update_company_file(
+                    conn,
+                    company_table=company.table_name,
+                    username=company.username,
+                    file_name=stored_filename,
+                    file_path=file_path,
+                )
+                if updated != 1:
+                    raise HTTPException(404, "Company account not found.")
+        except HTTPException:
+            remove_upload(destination)
+            raise
+        except psycopg.errors.UniqueViolation as error:
+            remove_upload(destination)
+            expected_constraint = f"{upload_table}_stored_filename_key"[:63]
+            if error.diag.constraint_name == expected_constraint:
+                continue
+            logger.exception("Could not save uploaded-file metadata for %s", stored_filename)
+            raise HTTPException(503, "Could not record the uploaded file in the database.") from error
+        except psycopg.Error as error:
+            remove_upload(destination)
+            logger.exception("Could not save uploaded-file metadata for %s", stored_filename)
+            raise HTTPException(503, "Could not record the uploaded file in the database.") from error
+        break
     else:
         raise HTTPException(409, "Could not choose an available name for this file.")
 
-    size_bytes = 0
+    dataset_id, warnings = None, []
+    template_id = template["id"] if template else None
     try:
-        with output:
-            while True:
-                chunk = file.file.read(UPLOAD_CHUNK_BYTES)
-                if not chunk:
-                    break
-                size_bytes += len(chunk)
-                if size_bytes > MAX_UPLOAD_BYTES:
-                    raise HTTPException(413, "File size must not exceed 50 MB.")
-                output.write(chunk)
-    except HTTPException:
-        remove_upload(destination)
-        raise
-    except OSError as error:
-        remove_upload(destination)
-        logger.exception("Could not store uploaded file %s", stored_filename)
-        raise HTTPException(500, "Could not store the uploaded file.") from error
-
-    file_path = f"file_sql_csv/{stored_filename}"
-    try:
+        db.ensure_dataset_tables()
         with db.connect() as conn:
-            upload_table = db.ensure_company_upload_table(conn, company.table_name)
-            row = db.create_file_upload(
-                conn,
-                upload_table=upload_table,
-                company_table=company.table_name,
-                company_name=company.company_name,
-                username=company.username,
-                original_filename=original_filename,
-                stored_filename=stored_filename,
-                file_path=file_path,
-                content_type=file.content_type,
-                size_bytes=size_bytes,
+            conn.execute(
+                "INSERT INTO company_business_type (company_slug, business_function) VALUES (%s, %s) "
+                "ON CONFLICT (company_slug) DO UPDATE SET business_function = EXCLUDED.business_function, updated_at = now()",
+                (company.table_name, business_function),
             )
-            updated = db.update_company_file(
-                conn,
-                company_table=company.table_name,
-                username=company.username,
-                file_name=stored_filename,
-                file_path=file_path,
-            )
-            if updated != 1:
-                raise HTTPException(404, "Company account not found.")
-    except HTTPException:
-        remove_upload(destination)
-        raise
-    except psycopg.Error as error:
-        remove_upload(destination)
-        logger.exception("Could not save uploaded-file metadata for %s", stored_filename)
-        raise HTTPException(503, "Could not record the uploaded file in the database.") from error
+        if destination.suffix == ".csv":
+            df = read_csv(destination)
+            if template:
+                missing = match_columns(template, list(df.columns))["missing_required"]
+                if missing:
+                    warnings.append(f"Missing required columns: {', '.join(missing)}.")
+            with db.connect() as conn:
+                dataset_id = ingest_csv(conn, df, company.table_name, original_filename, business_function, template_id)
+        else:
+            warnings.append("SQL file saved. Analytics are available for CSV files only.")
+    except (ValueError, psycopg.Error):
+        logger.exception("Could not ingest %s", stored_filename)
+        warnings.append("File saved, but it could not be read into a dataset.")
 
     return UploadOut(
+        dataset_id=dataset_id,
+        template_id=template_id,
+        template_warnings=warnings,
         id=row["id"],
         original_filename=row["original_filename"],
         stored_filename=row["stored_filename"],
@@ -215,3 +262,33 @@ def upload_file(file: UploadFile = File(...), company: CompanyOut = Depends(curr
         size_bytes=row["size_bytes"],
         uploaded_at=row["uploaded_at"].isoformat(),
     )
+
+
+@app.get("/api/templates")
+def templates():
+    return [{k: t[k] for k in ("id", "label", "required_columns")} for t in load_templates().values()]
+
+
+@app.get("/api/datasets")
+def datasets(company: CompanyOut = Depends(current_company)):
+    with db.connect() as conn:
+        return conn.execute(
+            "SELECT id, source_file, row_count, template_id, business_function, created_at "
+            "FROM datasets WHERE company_slug = %s ORDER BY created_at DESC",
+            (company.table_name,),
+        ).fetchall()
+
+
+@app.get("/api/datasets/{dataset_id}/analytics")
+def analytics(dataset_id: UUID, company: CompanyOut = Depends(current_company)):
+    with db.connect() as conn:
+        found = conn.execute(
+            "SELECT template_id FROM datasets WHERE id = %s AND company_slug = %s",
+            (dataset_id, company.table_name),
+        ).fetchone()
+        if not found:
+            raise HTTPException(404, "Dataset not found.")
+        query = psycopg.sql.SQL("SELECT * FROM {}").format(psycopg.sql.Identifier(f"dataset_{dataset_id.hex}"))
+        cursor = conn.execute(query)
+        df = pd.DataFrame(cursor.fetchall(), columns=[c.name for c in cursor.description], dtype="string")
+    return {"dataset_id": str(dataset_id), "template_id": found["template_id"], **analyze(df, found["template_id"])}
